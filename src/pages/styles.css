@@ -1,0 +1,969 @@
+/* --- 1. Global Reset & Base Styles --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+    color: #111;
+}
+
+/* --- 2. Layout Wrappers --- */
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(to bottom, #fee133, #f97316);
+    padding: 20px;
+}
+
+/* Home view aligns to the top for a dashboard feel */
+.page-wrapper.home-view {
+    align-items: flex-start;
+    padding-top: 60px;
+}
+
+/* --- 3. Auth Page Components --- */
+.login-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 1000px;
+}
+
+/* Tab Navigation (Student/Teacher toggle) */
+.tab-nav {
+    display: flex;
+    gap: 25px;
+    margin-bottom: 25px;
+}
+
+.tab-link {
+    background: none;
+    border: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.tab-link.active {
+    font-weight: 700;
+    border-bottom: 2px solid #000;
+}
+
+/* 3D Flip Logic */
+.flip-container {
+    width: 340px;
+    height: 540px;
+    position: relative;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+}
+
+.flip-container.is-teacher {
+    transform: rotateY(180deg);
+}
+
+.card-side {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.card-side.back {
+    transform: rotateY(180deg);
+}
+
+/* --- 4. Form Styling --- */
+.form-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 35px 0 20px 0;
+}
+
+.form-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 25px; /* Gap before the form fields */
+    padding-left: 30px;  /* Indent for the heading */
+    color: #111;
+}
+
+.scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 30px;
+}
+
+.input-group {
+    margin-bottom: 16px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: #444;
+}
+
+.input-group input {
+    width: 100%;
+    height: 38px;
+    background: #f0f0f0;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.input-group input:focus {
+    border: 1px solid #f97316;
+}
+
+/* Bottom Action Area (Login Button & Footer) */
+.action-area {
+    padding: 20px 30px;
+    border-top: 1px solid #f5f5f5;
+    text-align: center;
+}
+
+.login-btn {
+    background: #fee133;
+    border: none;
+    padding: 11px;
+    width: 100%;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 15px;
+}
+
+.login-btn:hover {
+    background: #fde047;
+}
+
+.footer-text {
+    font-size: 0.85rem;
+    color: #111;
+}
+
+.signin-link {
+    color: #f97316;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.signin-link:hover {
+    text-decoration: underline;
+}
+
+/* --- 5. Home Portal Styling --- */
+.home-container {
+    width: 100%;
+    max-width: 1100px;
+}
+
+.portal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.portal-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+}
+
+/* User Profile & Dropdown */
+.profile-container {
+    position: relative;
+}
+
+.profile-circle {
+    width: 45px;
+    height: 45px;
+    background-color: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #555;
+    border: 2px solid white;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: 55px;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    width: 130px;
+    z-index: 100;
+    overflow: hidden;
+}
+
+.dropdown-item {
+    padding: 12px 15px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.dropdown-item:hover {
+    background-color: #fee133;
+}
+
+/* Dashboard Content Card */
+.table-card {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.card-top-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.nav-action-btn {
+    background: #fee133;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.history-table th {
+    text-align: left;
+    padding: 15px 10px;
+    color: #888;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.history-table td {
+    padding: 18px 10px;
+    border-top: 1px solid #f9f9f9;
+    font-size: 0.95rem;
+}
+
+/* Status Colors */
+.status-approved { color: #166534; font-weight: 700; }
+.status-pending  { color: #854d0e; font-weight: 700; }
+.status-rejected { color: #991b1b; font-weight: 700; }
+
+/* --- 6. Modal Overlay --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.profile-modal {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    width: 320px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* --- Request Page Layout --- */
+.large-request-container {
+    max-width: 2000;
+    width: 95%;
+}
+
+.request-card {
+    padding: 30px 45px !important;
+}
+
+/* --- Back Navigation --- */
+.back-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #f97316;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    width: fit-content;
+}
+
+.back-nav:hover {
+    text-decoration: underline;
+}
+
+.back-arrow {
+    font-size: 1.2rem;
+}
+
+/* --- Grid System --- */
+.request-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 30px;
+}
+
+.full-width {
+    grid-column: span 2;
+}
+
+/* Row with 3 inputs side-by-side */
+.three-column-row {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.8fr;
+    gap: 24px;
+}
+
+/* --- Form Elements --- */
+.request-form label {
+    font-size: 0.8rem;
+    color: #4b5563;
+    margin-bottom: 6px;
+    display: block;
+    font-weight: 700;
+}
+
+.request-form input, 
+.request-form textarea, 
+.select-input {
+    background-color: #f7f7f7;
+    border: 1px solid #e5e7eb;
+    padding: 10px 12px;
+    border-radius: 6px;
+    width: 100%;
+    font-size: 0.9rem;
+}
+
+.request-form textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+.select-input {
+    height: 40px;
+    cursor: pointer;
+}
+
+/* --- Buttons --- */
+.form-actions-bottom {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 35px;
+}
+
+.btn-clear {
+    padding: 10px 24px;
+    background: #f3f4f6;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.btn-post {
+    padding: 10px 24px;
+    background: #f97316;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.btn-post:hover {
+    background: #ea580c;
+}
+
+.form-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 35px; /* Creates the gap before form */
+    padding-left: 10px;  /* Indent */
+    color: #111;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+    display: none; /* Hidden by default */
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.profile-modal {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    width: 320px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+/* --- Global & Wrapper --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(to bottom, #fee133, #f97316);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.page-wrapper.home-view {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 10px;
+}
+
+/* --- Container & Card --- */
+.large-request-container {
+    width: 100%;
+    max-width: 800px;
+    margin-top: 20px;
+}
+
+.table-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+/* --- Navigation --- */
+.back-nav {
+    display: inline-block;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    transition: transform 0.2s;
+}
+
+.back-nav:hover {
+    transform: translateX(-5px);
+}
+
+.back-arrow {
+    margin-right: 5px;
+}
+
+/* --- Heading (Gap & Indent) --- */
+.form-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 35px; /* Vertical gap before form starts */
+    padding-left: 10px;   /* Indent to the right */
+    color: #111;
+}
+
+/* --- Form Grid --- */
+.request-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* Two columns */
+    gap: 20px;
+}
+
+.full-width {
+    grid-column: span 2; /* Spans across both columns */
+}
+
+/* --- Input Styling --- */
+label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #555;
+    padding-left: 2px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    font-size: 0.9rem;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    transition: border-color 0.2s;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: #f97316;
+    background-color: #fff;
+}
+
+/* Specific style for Read-Only fields (Name, ID, Email) */
+input[readonly] {
+    background-color: #e5e7eb;
+    color: #6b7280;
+    cursor: not-allowed;
+    border-style: dashed;
+}
+
+textarea {
+    height: 120px;
+    resize: vertical;
+}
+
+/* --- Action Buttons --- */
+.form-actions-bottom {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+.btn-post {
+    background-color: #f97316;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-post:hover {
+    background-color: #ea580c;
+}
+
+.btn-clear {
+    background-color: #fff;
+    color: #ef4444;
+    padding: 12px 25px;
+    border: 1px solid #ef4444;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-clear:hover {
+    background-color: #fef2f2;
+}
+
+/* --- Responsive Layout --- */
+@media (max-width: 600px) {
+    .request-grid {
+        grid-template-columns: 1fr; /* Single column on mobile */
+    }
+    .full-width {
+        grid-column: span 1;
+    }
+}
+/* --- Dashboard Layout --- */
+.dashboard {
+    width: 100%;
+    max-width: 2000px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    padding: 30px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #f3f4f6;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.top-bar h2 {
+    font-size: 1.5rem;
+    color: #111;
+    font-weight: 800;
+}
+
+#welcomeText {
+    font-weight: 600;
+    margin-right: 15px;
+    color: #4b5563;
+}
+
+/* --- Buttons --- */
+.logout-btn {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.logout-btn:hover { background: #dc2626; }
+
+.actions {
+    margin-bottom: 25px;
+}
+
+.new-request-btn {
+    text-decoration: none;
+    background: #f97316;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    display: inline-block;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.new-request-btn:hover {
+    background: #ea580c;
+    transform: translateY(-2px);
+}
+
+/* --- Table Styling --- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th {
+    text-align: left;
+    background: #f9fafb;
+    padding: 15px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: #6b7280;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.95rem;
+    color: #374151;
+}
+
+tr:hover {
+    background-color: #fefce8; /* Very light yellow on hover */
+}
+
+/* --- Status Badges --- */
+.status-pending {
+    margin: 10px;
+    color: #d97706;
+    background: #fef3c7;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    padding: 15px 15px;
+    border-radius: 20px;
+    height: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-approved {
+    color: #059669;
+    background: #d1fae5;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.status-rejected {
+    color: #dc2626;
+    background: #fee2e2;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.cancel-btn {
+    background: #e53935;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.cancel-btn:hover {
+    opacity: 0.9;
+}
+
+/* ================= FACULTY DASHBOARD ================= */
+
+.faculty-dashboard {
+    width: 100%;
+    max-width: 2000px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    padding: 30px;
+}
+
+.faculty-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #f3f4f6;
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+}
+
+.faculty-header h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #111;
+}
+
+/* Faculty table uses same style as student */
+.faculty-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.faculty-table th {
+    text-align: left;
+    background: #f9fafb;
+    padding: 15px;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: #6b7280;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.faculty-table td {
+    padding: 15px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.95rem;
+    color: #374151;
+}
+
+.faculty-table tr:hover {
+    background-color: #fefce8;
+}
+
+/* Review button */
+.review-btn {
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.review-btn:hover {
+    background: #1d4ed8;
+}
+
+/* Approve / Reject buttons inside modal */
+.approve-btn {
+    background: #059669;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.reject-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    margin-left: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.approve-btn:hover { background: #047857; }
+.reject-btn:hover  { background: #b91c1c; }
+
+
+/* ===== MODAL POPUP ===== */
+
+.modal {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+}
+
+.modal-content {
+    background: white;
+    width: 750px;
+    max-width: 95%;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    animation: slideUp 0.25s ease;
+}
+
+.modal-content h3 {
+    margin-bottom: 15px;
+    font-size: 1.4rem;
+}
+
+.modal-body p {
+    margin: 6px 0;
+    color: #374151;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: right;
+}
+
+.close-btn {
+    background: #6b7280;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    margin-left: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.close-btn:hover {
+    background: #4b5563;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.status-approved {
+    color: #059669;
+    background: #d1fae5;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.status-rejected {
+    color: #dc2626;
+    background: #fee2e2;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.status-pending {
+    color: #d97706;
+    background: #fef3c7;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+/* Video fixed top layer */
+.video-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    z-index: 1000;
+}
+
+.video-header video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Scrollable dashboard */
+.dashboard-scroll {
+    margin-top: 220px; /* same as video height */
+    height: calc(100vh - 220px);
+    overflow-y: auto;
+    padding: 20px;
+}
