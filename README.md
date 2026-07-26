@@ -1,70 +1,97 @@
-# Getting Started with Create React App
+# Student Leave Management System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A full-stack web application that lets students submit leave requests and faculty review, approve, or reject them — with role-based authentication and real-time status tracking.
 
-## Available Scripts
+## Overview
 
-In the project directory, you can run:
+Students can sign up, log in, submit leave requests with details like attendance percentage and reason, and track the status of their requests. Faculty can log in, view all leave requests assigned to them, and approve or reject each one. The backend is built with a layered, object-oriented architecture that separates HTTP handling, business logic, and data persistence into distinct layers.
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Role-based authentication** — separate Student and Faculty login/signup flows, with route protection on the frontend
+- **Leave request submission** — students submit requests with branch, section, attendance, contact details, and reason
+- **Faculty review dashboard** — faculty see only the requests addressed to them and can approve/reject with one click
+- **Status tracking** — students can view the live status (Pending / Approved / Rejected) of every request they've submitted, and cancel pending ones
+- **Secure passwords** — passwords are hashed with bcrypt before storage, never stored or returned in plain text
+- **Enforced status rules** — a request can only transition out of "Pending" once; the system rejects attempts to re-approve or re-reject an already-decided request
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Tech Stack
 
-### `npm test`
+**Frontend:** React.js, React Router
+**Backend:** Node.js, Express.js
+**Database:** MongoDB with Mongoose
+**Auth/Security:** bcrypt for password hashing
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Architecture
 
-### `npm run build`
+The backend follows a layered design instead of putting all logic in route handlers:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```
+backend/
+├── domain/          # Business rules as plain JS classes
+│   ├── Person.js         # abstract base class
+│   ├── Student.js        # extends Person — leave request validation
+│   ├── Teacher.js        # extends Person — review permissions
+│   └── LeaveRequest.js   # owns status-transition rules
+├── services/        # Orchestrates domain objects + persistence
+│   ├── AuthService.js
+│   └── LeaveService.js
+├── models/           # Mongoose schemas (persistence only)
+│   └── index.js
+└── server.js         # Express routes — HTTP only, no business logic
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+**Why this structure:** routes stay thin (just request in, response out), domain classes own their own rules (e.g. `LeaveRequest.approve()` refuses to run if the request isn't `Pending`), and the persistence layer only knows about MongoDB — nothing else. This keeps business rules testable independent of the database or HTTP layer, and keeps a single source of truth for each rule instead of duplicating logic across routes.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Getting Started
 
-### `npm run eject`
+### Prerequisites
+- Node.js (v18+ recommended)
+- MongoDB running locally on `mongodb://127.0.0.1:27017`
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Installation
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Clone the repo:
+```bash
+git clone https://github.com/SnikithaD2/Leave-Request-System.git
+cd Leave-Request-System
+```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Install and run the backend:
+```bash
+cd backend
+npm install
+node server.js
+```
+Backend runs on `http://localhost:3030`.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Install and run the frontend (in a separate terminal):
+```bash
+cd frontend
+npm install
+npm start
+```
+Frontend runs on `http://localhost:3000`.
 
-## Learn More
+## API Endpoints
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/signup` | Register a new student or faculty account |
+| POST | `/api/auth/login` | Log in and receive user details |
+| POST | `/api/leaves` | Submit a new leave request |
+| GET | `/api/leaves/:userId` | Get all leave requests submitted by a student |
+| DELETE | `/api/leaves/:id` | Cancel a pending leave request |
+| GET | `/api/faculty/leaves/:facultyId` | Get all leave requests assigned to a faculty member |
+| PUT | `/api/faculty/leaves/:id` | Approve or reject a leave request |
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Future Improvements
 
-### Code Splitting
+- Email/SMS notifications on status change
+- Pagination for large leave request lists
+- Admin role for managing faculty-student mappings
+- Unit tests for the domain layer (`Person`, `Student`, `Teacher`, `LeaveRequest`)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Author
 
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Snikitha D
